@@ -1,0 +1,1 @@
+# KQL-Based-PowerShell-Threat-Hunting-and-Investigation
