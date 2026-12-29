@@ -1,0 +1,64 @@
+# PowerShell Activity Baseline – KQL Investigation
+
+## Purpose
+
+This query establishes a baseline of PowerShell execution activity recorded by Microsoft Defender XDR.
+
+It provides an overview of PowerShell usage across monitored devices and user accounts, helping identify activity patterns that may require further investigation.
+
+## Data Source
+
+`DeviceProcessEvents`
+
+## KQL Query
+
+```kusto
+DeviceProcessEvents
+| where Timestamp >= ago(7d)
+| where FileName in~ ("powershell.exe", "pwsh.exe")
+| summarize
+    TotalExecutions = count(),
+    UniqueCommands = dcount(ProcessCommandLine),
+    FirstSeen = min(Timestamp),
+    LastSeen = max(Timestamp)
+    by DeviceName, AccountName, FileName
+| order by TotalExecutions desc
+```
+
+## Query Logic
+
+| KQL operation | Description |
+|---|---|
+| `DeviceProcessEvents` | Retrieves endpoint process execution events. |
+| `Timestamp >= ago(7d)` | Restricts results to the previous seven days. |
+| `FileName in~` | Filters for PowerShell executable names, ignoring case. |
+| `count()` | Counts recorded PowerShell executions. |
+| `dcount()` | Estimates the number of distinct command-line values. |
+| `min()` | Identifies the earliest recorded execution. |
+| `max()` | Identifies the latest recorded execution. |
+| `order by` | Sorts devices and accounts by execution volume. |
+
+## Investigation Value
+
+The baseline provides visibility into:
+
+- PowerShell execution volume across devices.
+- User accounts associated with PowerShell activity.
+- Number of distinct command-line values.
+- First and most recent observed execution times.
+
+These observations provide context for subsequent process investigation and threat hunting.
+
+## Interpretation
+
+A high volume of PowerShell executions does not automatically indicate malicious activity. PowerShell is commonly used for legitimate administration and automation.
+
+Results should be assessed alongside process context, parent-child relationships, command-line information and related endpoint activity.
+
+## Limitations
+
+- The query covers only the previous seven days.
+- Results depend on available endpoint telemetry.
+- Distinct command-line counts are approximate because `dcount()` is an estimation function.
+- The baseline alone cannot establish malicious behaviour.
+
