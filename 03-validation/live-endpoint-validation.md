@@ -6,7 +6,7 @@ This document records the controlled live endpoint spot check performed to suppo
 
 The validation provided a practical endpoint check alongside the investigation of PowerShell process and network activity using Microsoft Defender XDR Advanced Hunting.
 
-The purpose was to confirm that PowerShell process telemetry could be observed from the authorised lab endpoint and to identify a benign PowerShell activity for comparison.
+The purpose was to confirm that PowerShell process telemetry could be observed from the authorised lab endpoint and to identify benign PowerShell activity for comparison.
 
 ## 2. Validation Environment
 
@@ -32,11 +32,19 @@ The process telemetry provided information that could be used to examine the pro
 
 ## 4. Live Telemetry Evidence
 
-The following screenshot records the live PowerShell process telemetry returned for `WIN11-SOC-02`.
+The following screenshots provide evidence of the live PowerShell process telemetry returned for `WIN11-SOC-02`.
 
 **Live PowerShell telemetry from WIN11-SOC-02**
 
 ![Live PowerShell telemetry from WIN11-SOC-02](../Screenshots-Sanitized/10-live-powershell-telemetry-win11-soc-02.png)
+
+**Live PowerShell process telemetry**
+
+![Live PowerShell process telemetry](../Screenshots-Sanitized/05-live-powershell-process-telemetry.png)
+
+**Live PowerShell process inspection record**
+
+![Live PowerShell process inspection record](../Screenshots-Sanitized/05-live-powershell-process-inspect-record.png)
 
 The following screenshot provides supporting evidence of the benign `Get-Date` activity observed during the spot check.
 
