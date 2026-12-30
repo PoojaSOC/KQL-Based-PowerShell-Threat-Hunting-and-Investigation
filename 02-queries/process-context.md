@@ -2,11 +2,13 @@
 
 ## Purpose
 
-This investigation examines PowerShell process starts during the FR-HUNT-05 investigation window. It provides the context needed to assess who started PowerShell, which device was involved, which parent process launched it, and what command-line evidence was recorded.
+This investigation examines PowerShell process starts during the FR-HUNT-05 investigation window.
+
+It provides the context needed to assess which account started PowerShell, which device was involved, which parent process launched it, and what command-line evidence was recorded.
 
 The query includes both `powershell.exe` and `pwsh.exe`. The `in~` operator makes the executable-name comparison case-insensitive.
 
-## Investigation scope
+## Investigation Scope
 
 | Item | Value |
 |---|---|
@@ -16,9 +18,9 @@ The query includes both `powershell.exe` and `pwsh.exe`. The `in~` operator make
 | Executables | `powershell.exe`, `pwsh.exe` |
 | Main investigation focus | Process identity, account, parent process and command-line evidence |
 
-The start time is inclusive and the end time is exclusive. This prevents events outside the investigation window from being included.
+The start time is inclusive and the end time is exclusive. This prevents events outside the assigned investigation window from being included.
 
-## Query logic
+## Query Logic
 
 The query returns:
 
@@ -35,7 +37,7 @@ The query returns:
 
 The query does not filter out empty or unavailable command-line values. Keeping those records visible is important because missing command-line evidence is an investigation limitation, not a reason to discard the process.
 
-## Key observation
+## Key Observation
 
 The strongest process-context lead in the supplied synthetic investigation data is the PowerShell process associated with Maya Perera on `FR-WIN11-02`.
 
@@ -45,7 +47,7 @@ This parent-child relationship warrants further investigation because PowerShell
 
 Other process records provide comparison cases, including PowerShell launched by `explorer.exe` and scheduled activity associated with `taskeng.exe` and the `svc-inventory` account.
 
-## Evidence handling
+## Evidence Handling
 
 The process records described above are from the supplied synthetic exercise data. They must not be represented as live endpoint observations.
 
@@ -60,4 +62,6 @@ The live endpoint spot check is documented separately. It used the authorised la
 
 ## Outcome
 
-The process-context query identifies PowerShell activity for the investigation window and preserves the evidence needed for further analysis. It highlights the Excel-parented PowerShell process as the strongest lead while keeping the assessment evidence-based and avoiding an unsupported conclusion of malicious activity.
+The process-context query identifies PowerShell activity during the investigation window and preserves the evidence needed for further analysis.
+
+It highlights the Excel-parented PowerShell process as the strongest lead while keeping the assessment evidence-based and avoiding an unsupported conclusion of malicious activity.
