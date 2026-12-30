@@ -8,7 +8,7 @@ The purpose is not simply to find network connections that occurred around the s
 
 ## Investigation Scope
 
-| Item | Value |
+| **Item** | **Value** |
 |---|---|
 | Case reference | FR-HUNT-05 |
 | Investigation window | 23 October 2026, 03:00–03:45 UTC |
@@ -33,7 +33,7 @@ A process ID (`ProcessId`) is included in the output for investigation and reada
 
 ## Join Behaviour
 
-The query uses two complementary joins.
+The investigation uses two complementary joins.
 
 ### Process-to-Network Left Outer Join
 
@@ -52,6 +52,28 @@ A left anti join identifies PowerShell-related network events that have no match
 These records are labelled `NetworkWithoutProcess`.
 
 They are kept separate from processes without network activity because the two situations represent different evidence gaps.
+
+## Correlation Evidence
+
+**Process and network correlation results**
+
+![Process and network correlation results](../Screenshots-Sanitized/05-process-network-correlation-results.png)
+
+**Unmatched network event results**
+
+![Unmatched network event results](../Screenshots-Sanitized/06-unmatched-network-event-results.png)
+
+**Network connection outcome validation**
+
+![Network connection outcome validation](../Screenshots-Sanitized/09-network-connection-outcome-validation.png)
+
+**PID reuse validation**
+
+![PID reuse validation](../Screenshots-Sanitized/15-pid-reuse-validation.png)
+
+**Process and network correlation validation**
+
+![Process and network correlation validation](../Screenshots-Sanitized/16-process-network-correlation-validation.png)
 
 ## Key Observations from the Supplied Synthetic Evidence
 
