@@ -1,4 +1,4 @@
-```kusto
+
 // FR-HUNT-05 | PowerShell Process and Network Correlation
 // Investigation window: 23 October 2026, 03:00–03:45 UTC
 //
@@ -103,4 +103,4 @@ let NetworkWithoutProcess =
 
 union ProcessNetworkMatches, NetworkWithoutProcess
 | order by ProcessTimestamp asc, NetworkTimestamp asc
-```
+
