@@ -62,12 +62,10 @@ The investigation was designed to support the following business objectives:
 
 ### Out of Scope
 
-- Executing malicious payloads or conducting destructive testing.
-- Unauthorised access to systems or external destinations.
-- Unauthorised penetration testing.
-- Changes to production endpoint configurations.
-- Treating an unusual observation as a confirmed security incident without sufficient evidence.
-- Attributing activity to a person solely from an account name in a telemetry record.
+- Executing malicious or destructive activities.
+- Making changes to production systems or endpoint configurations.
+- Treating unusual activity as confirmed malicious without sufficient evidence.
+- Attributing activity to an individual based solely on an account name in telemetry.
 
 # PowerShell Threat Hunting Investigation Workflow
 
@@ -81,15 +79,15 @@ The process begins with defining the investigation scope and time windows, follo
 
 ```mermaid
 flowchart TD
-    A["Define Investigation Scope and Time Windows"]
-    B["Establish PowerShell Baseline"]
-    C["Investigate PowerShell Process Context"]
-    D["Correlate Process and Network Events"]
-    E["Validate PID Reuse and Unmatched Events"]
-    F["Compare Activity with Approved Records"]
-    G["Review and Validate Evidence"]
-    H["Assess Findings and Evidence Limitations"]
-    I["Document Conclusion and Recommended Follow-up"]
+    A["Define Scope<br/>and Time Windows"]
+    B["Establish PowerShell<br/>Baseline"]
+    C["Investigate Process<br/>Context"]
+    D["Correlate Process<br/>and Network Events"]
+    E["Validate PID Reuse<br/>and Unmatched Events"]
+    F["Compare with<br/>Approved Activity"]
+    G["Review and Validate<br/>Evidence"]
+    H["Assess Findings<br/>and Limitations"]
+    I["Document Conclusion<br/>and Follow-up"]
 
     A --> B
     B --> C
@@ -100,12 +98,13 @@ flowchart TD
     G --> H
     H --> I
 ```
-
 ## Investigation Outcome
 
 The workflow supported the identification of the Excel-parented PowerShell process associated with Maya Perera as the strongest investigation lead.
 
 The available evidence did not confirm malicious activity. Further investigation was recommended because the process command-line information was unavailable and additional context was required.
+
+[View the PowerShell Threat Hunting Investigation Workflow](investigation-workflow.md)
 
 ## 6. Business and Operational Requirements
 
