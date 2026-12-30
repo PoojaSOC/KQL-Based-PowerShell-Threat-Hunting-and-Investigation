@@ -10,7 +10,7 @@ The query includes both `powershell.exe` and `pwsh.exe`. The `in~` operator make
 
 ## Investigation Scope
 
-| Item | Value |
+| **Item** | **Value** |
 |---|---|
 | Case reference | FR-HUNT-05 |
 | Investigation window | 23 October 2026, 03:00–03:45 UTC |
@@ -36,6 +36,12 @@ The query returns:
 `ProcessUniqueId` is retained because a process ID alone is not sufficient to distinguish separate process instances. The same PID can be reused on one device or appear on different devices.
 
 The query does not filter out empty or unavailable command-line values. Keeping those records visible is important because missing command-line evidence is an investigation limitation, not a reason to discard the process.
+
+## Investigation Evidence
+
+**PowerShell process investigation results**
+
+![PowerShell process investigation results](../Screenshots-Sanitized/05-powershell-investigation-results.png)
 
 ## Key Observation
 
