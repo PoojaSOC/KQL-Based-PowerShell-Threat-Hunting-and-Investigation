@@ -9,3 +9,5 @@ VAL-07,Network with no process match,"Identify network observations with no corr
 VAL-08,Live endpoint spot-check,"Where telemetry is available, identify one benign PowerShell observation on the authorised onboarded endpoint.","Advanced Hunting returned live DeviceProcessEvents for WIN11-SOC-02, including a PowerShell command line containing Get-Date.",PASS,"Use the WIN11-SOC-02 evidence screenshot: 05-live-powershell-process-events-results.png. Get-Date is a harmless time query, not evidence of malicious activity."
 VAL-09,Missing command-line evidence,"Keep process records with missing command-line data visible and report the evidence gap.","Maya Perera's 03:03 synthetic process record has unavailable command-line information.",PASS,"Synthetic input. Do not infer the missing command or script."
 VAL-10,Conclusion and confidence,"Separate telemetry facts from hypotheses and recommend further evidence collection.","Maya's Excel-parented PowerShell process is the strongest lead, but missing command-line data and limited telemetry prevent a maliciousness determination.",PASS,"Conclusion: investigate further; activity is not confirmed malicious."
+
+
