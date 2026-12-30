@@ -8,10 +8,10 @@
 | Investigation Type | PowerShell Threat Hunting |
 | Investigation Platform | Microsoft Defender XDR Advanced Hunting |
 | Query Language | Kusto Query Language (KQL) |
-| Data Sources | DeviceProcessEvents, DeviceNetworkEvents |
+| Data Sources | `DeviceProcessEvents`, `DeviceNetworkEvents` |
 | Baseline Window | 23 October 2026, 02:00–03:00 UTC |
 | Investigation Window | 23 October 2026, 03:00–03:45 UTC |
-| Live Validation Endpoint | WIN11-SOC-02 |
+| Live Validation Endpoint | `WIN11-SOC-02` |
 
 ## 2. Investigation Objective
 
@@ -66,7 +66,7 @@ The baseline query examined both `powershell.exe` and `pwsh.exe`, including thei
 
 **PowerShell baseline query results**
 
-![PowerShell baseline query results](../Screenshots-Sanitized/01-baseline-query-results.png)
+![PowerShell baseline query results](Screenshots-Sanitized/01-baseline-query-results.png)
 
 ### 5.2 PowerShell Process Context
 
@@ -78,7 +78,7 @@ The command-line information for this process was unavailable. Therefore, the ex
 
 **PowerShell process context query results**
 
-![PowerShell process context query results](../Screenshots-Sanitized/03-process-context-query-results.png)
+![PowerShell process context query results](Screenshots-Sanitized/03-process-context-query-results.png)
 
 ### 5.3 Network Activity and Process Correlation
 
@@ -95,11 +95,11 @@ A successful connection indicates that the telemetry recorded a successful conne
 
 **PowerShell process and network correlation results**
 
-![PowerShell process and network correlation results](../Screenshots-Sanitized/04-process-network-correlation-results.png)
+![PowerShell process and network correlation results](Screenshots-Sanitized/04-process-network-correlation-results.png)
 
 **Network connection outcome validation**
 
-![Network connection outcome validation](../Screenshots-Sanitized/09-network-connection-outcome-validation.png)
+![Network connection outcome validation](Screenshots-Sanitized/09-network-connection-outcome-validation.png)
 
 ### 5.4 Process Without a Network Match
 
@@ -117,7 +117,7 @@ This was recorded as an evidence coverage gap rather than automatically attribut
 
 **Unmatched network event query results**
 
-![Unmatched network event query results](../Screenshots-Sanitized/06-unmatched-network-event-results.png)
+![Unmatched network event query results](Screenshots-Sanitized/06-unmatched-network-event-results.png)
 
 ### 5.6 Process Identifier Reuse
 
@@ -133,7 +133,7 @@ This reduced the risk of associating a network event with the wrong process inst
 
 **PID reuse validation results**
 
-![PID reuse validation results](../Screenshots-Sanitized/08-pid-reuse-validation-results.png)
+![PID reuse validation results](Screenshots-Sanitized/08-pid-reuse-validation-results.png)
 
 ## 6. Live Endpoint Validation
 
@@ -147,7 +147,11 @@ This live observation was kept separate from the synthetic FinRetail investigati
 
 **Live PowerShell telemetry from WIN11-SOC-02**
 
-![Live PowerShell telemetry from WIN11-SOC-02](../Screenshots-Sanitized/10-live-powershell-telemetry-win11-soc-02.png)
+![Live PowerShell telemetry from WIN11-SOC-02](Screenshots-Sanitized/10-live-powershell-telemetry-win11-soc-02.png)
+
+**Benign Get-Date comparison**
+
+![Benign Get-Date comparison](Screenshots-Sanitized/11-benign-live-get-date-comparison.png)
 
 ## 7. Investigation Assessment
 
@@ -205,7 +209,7 @@ The process had associated successful and failed network observations, but its c
 
 The investigation also demonstrated the importance of approved-activity comparisons, retaining processes without network matches, identifying unmatched network records and avoiding PID-only correlation.
 
-**Final assessment: Suspicious activity was identified for further review, but malicious activity was not confirmed.**
+**Final assessment:** Suspicious activity was identified for further review, but malicious activity was not confirmed.
 
 ## 11. Practical Learning Outcomes
 
