@@ -16,7 +16,7 @@ This Microsoft Defender XDR table records process execution activity observed on
 
 ## Baseline Time Window
 
-| Setting | Value |
+| **Setting** | **Value** |
 |---|---|
 | Start time | 23 October 2026, 02:00 UTC |
 | End time | 23 October 2026, 03:00 UTC |
@@ -45,14 +45,14 @@ DeviceProcessEvents
 
 ## Query Logic
 
-| KQL operation | Description |
+| **KQL operation** | **Description** |
 |---|---|
 | `DeviceProcessEvents` | Retrieves endpoint process execution events. |
 | `Timestamp >= datetime(...)` | Includes events from the start of the baseline window. |
 | `Timestamp < datetime(...)` | Excludes events at or after the end of the baseline window. |
 | `FileName in~` | Filters for both PowerShell executable names without case sensitivity. |
 | `count()` | Counts recorded PowerShell executions in each group. |
-| `dcount(ProcessCommandLine)` | Estimates the number of distinct command-line values. |
+| `dcount(ProcessCommandLine)` | Estimates the number of distinct command-line values in each group. |
 | `min(Timestamp)` | Identifies the earliest observed execution in each group. |
 | `max(Timestamp)` | Identifies the latest observed execution in each group. |
 | `by` | Groups results by device, account, PowerShell engine and parent process. |
@@ -71,6 +71,16 @@ The baseline provides visibility into:
 
 The parent process and account information help establish context for later investigation.
 
+## Baseline Validation Evidence
+
+**Baseline time-window boundary validation**
+
+![Baseline time-window boundary validation](../Screenshots-Sanitized/12-baseline-time-window-boundary-validation.png)
+
+**PowerShell engine coverage validation**
+
+![PowerShell engine coverage validation](../Screenshots-Sanitized/14-powershell-engine-coverage-validation.png)
+
 ## Interpretation
 
 A high volume of PowerShell executions does not automatically indicate malicious activity. PowerShell is commonly used for legitimate administration, scheduled tasks and automation.
@@ -84,6 +94,7 @@ Baseline results should be compared with the approved activity register and asse
 - The baseline covers only the assigned one-hour period. It may not represent normal activity over longer periods.
 - Results depend on the endpoint telemetry available in Microsoft Defender XDR.
 - `dcount()` provides an estimated distinct count rather than an exact count.
+- Missing command-line values can affect the distinct command count.
 - A baseline identifies observed activity patterns but cannot independently establish whether an execution is malicious.
 - An unfamiliar parent process or account requires further investigation and should not automatically be treated as malicious.
 
