@@ -1,0 +1,21 @@
+```kusto
+// FR-HUNT-05 | PowerShell Activity Baseline
+// Data source: Microsoft Defender XDR - DeviceProcessEvents
+// Baseline window: 23 October 2026, 02:00 inclusive to 03:00 exclusive UTC
+// Purpose: Establish PowerShell execution patterns by device, account, engine and parent process.
+
+DeviceProcessEvents
+| where Timestamp >= datetime(2026-10-23T02:00:00Z)
+    and Timestamp < datetime(2026-10-23T03:00:00Z)
+| where FileName in~ ("powershell.exe", "pwsh.exe")
+| summarize
+    TotalExecutions = count(),
+    UniqueCommands = dcount(ProcessCommandLine),
+    FirstSeen = min(Timestamp),
+    LastSeen = max(Timestamp)
+    by DeviceName,
+       AccountName,
+       FileName,
+       InitiatingProcessFileName
+| order by TotalExecutions desc
+```
