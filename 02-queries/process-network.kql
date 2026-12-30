@@ -1,0 +1,106 @@
+```kusto
+// FR-HUNT-05 | PowerShell Process and Network Correlation
+// Investigation window: 23 October 2026, 03:00–03:45 UTC
+//
+// Correlation keys:
+//   ProcessEvents.DeviceId == NetworkEvents.DeviceId
+//   ProcessEvents.ProcessUniqueId == NetworkEvents.InitiatingProcessUniqueId
+//
+// Do not use PID alone as the correlation key.
+
+let StartTime = datetime(2026-10-23T03:00:00Z);
+let EndTime = datetime(2026-10-23T03:45:00Z);
+
+let ProcessEvents =
+    DeviceProcessEvents
+    | where Timestamp >= StartTime and Timestamp < EndTime
+    | where FileName in~ ("powershell.exe", "pwsh.exe")
+    | project
+        ProcessTimestamp = Timestamp,
+        DeviceId,
+        DeviceName,
+        AccountName,
+        ProcessFileName = FileName,
+        ProcessId,
+        ProcessUniqueId,
+        ProcessCommandLine,
+        ParentProcess = InitiatingProcessFileName,
+        ProcessReportId = ReportId;
+
+let NetworkEvents =
+    DeviceNetworkEvents
+    | where Timestamp >= StartTime and Timestamp < EndTime
+    | where InitiatingProcessFileName in~ ("powershell.exe", "pwsh.exe")
+    | project
+        NetworkTimestamp = Timestamp,
+        DeviceId,
+        NetworkDeviceName = DeviceName,
+        ActionType,
+        RemoteIP,
+        RemotePort,
+        RemoteUrl,
+        InitiatingProcessFileName,
+        InitiatingProcessId,
+        InitiatingProcessUniqueId,
+        NetworkReportId = ReportId;
+
+// Keep every selected process. A process with no matching network
+// event remains in the output with empty network fields.
+// Multiple matching network events remain separate rows.
+let ProcessNetworkMatches =
+    ProcessEvents
+    | join kind=leftouter (NetworkEvents)
+        on DeviceId,
+        $left.ProcessUniqueId == $right.InitiatingProcessUniqueId
+    | extend RecordType =
+        iff(isnull(NetworkTimestamp),
+            "ProcessWithoutNetwork",
+            "ProcessWithNetwork")
+    | project
+        RecordType,
+        ProcessTimestamp,
+        NetworkTimestamp,
+        DeviceId,
+        DeviceName,
+        AccountName,
+        ProcessFileName,
+        ProcessId,
+        ProcessUniqueId,
+        ParentProcess,
+        ProcessCommandLine,
+        ActionType,
+        RemoteIP,
+        RemotePort,
+        RemoteUrl,
+        ProcessReportId,
+        NetworkReportId;
+
+// Separately retain PowerShell-related network events that do not
+// have a matching process record in the selected process set.
+let NetworkWithoutProcess =
+    NetworkEvents
+    | join kind=leftanti (ProcessEvents)
+        on DeviceId,
+        $left.InitiatingProcessUniqueId == $right.ProcessUniqueId
+    | project
+        RecordType = "NetworkWithoutProcess",
+        ProcessTimestamp = datetime(null),
+        NetworkTimestamp,
+        DeviceId,
+        DeviceName = NetworkDeviceName,
+        AccountName = tostring(""),
+        ProcessFileName = InitiatingProcessFileName,
+        ProcessId = InitiatingProcessId,
+        ProcessUniqueId = InitiatingProcessUniqueId,
+        ParentProcess = tostring(""),
+        ProcessCommandLine = tostring(""),
+        ActionType,
+        RemoteIP,
+        RemotePort,
+        RemoteUrl,
+        ProcessReportId = long(null),
+        NetworkReportId;
+
+union ProcessNetworkMatches, NetworkWithoutProcess
+| order by ProcessTimestamp asc, NetworkTimestamp asc
+```
