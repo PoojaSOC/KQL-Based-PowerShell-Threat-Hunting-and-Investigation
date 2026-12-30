@@ -104,7 +104,6 @@ The workflow supported the identification of the Excel-parented PowerShell proce
 
 The available evidence did not confirm malicious activity. Further investigation was recommended because the process command-line information was unavailable and additional context was required.
 
-[View the PowerShell Threat Hunting Investigation Workflow](investigation-workflow.md)
 
 ## 6. Business and Operational Requirements
 
