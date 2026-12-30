@@ -1,90 +1,113 @@
-# PowerShell Process and Network Correlation
+# Process and Network Correlation
 
 ## Purpose
 
-This investigation examines the relationship between PowerShell process execution events and network connection activity recorded in Microsoft Defender XDR.
+This investigation checks whether network activity can be associated with the correct PowerShell process instance.
 
-The objective is to determine whether network activity can be associated with investigated endpoint processes and identify observations requiring further investigation.
+The purpose is not simply to find network connections that occurred around the same time as PowerShell activity. The correlation must use reliable process identity and device context so that one process does not incorrectly inherit another process's network activity.
 
-## Data Sources
+## Investigation scope
 
-| Data table | Purpose |
+| Item | Value |
 |---|---|
-| `DeviceProcessEvents` | Provides endpoint process execution information. |
-| `DeviceNetworkEvents` | Provides network connection activity associated with endpoint processes. |
+| Case reference | FR-HUNT-05 |
+| Investigation window | 23 October 2026, 03:00–03:45 UTC |
+| Process data source | `DeviceProcessEvents` |
+| Network data source | `DeviceNetworkEvents` |
+| Process executables | `powershell.exe`, `pwsh.exe` |
+| Primary correlation fields | `DeviceId`, `ProcessUniqueId`, `InitiatingProcessUniqueId` |
 
-## Correlation Approach
+Both event streams are restricted to the same investigation window. The start time is inclusive and the end time is exclusive.
 
-Process and network events were examined using available endpoint identifiers, process identifiers and event timestamps.
+## Correlation method
 
-The investigation considered:
+The query uses two identity fields together:
 
-- Device name and process identifier.
-- Process execution timestamps.
-- Initiating process information.
-- Remote IP addresses and ports.
-- Network connection status.
-- Matched and unmatched telemetry records.
+- `DeviceId` identifies the device on which the activity occurred.
+- `ProcessUniqueId` identifies the process instance in the process event.
+- `InitiatingProcessUniqueId` identifies the initiating process instance in the network event.
 
-## Investigation Workflow
+The process-side `ProcessUniqueId` is compared with the network-side `InitiatingProcessUniqueId` on the same device.
 
-```mermaid
-flowchart TD
-    A["PowerShell Process Events"] --> B["Identify Device and Process ID"]
-    B --> C["Retrieve Network Connection Events"]
-    C --> D["Compare Device Information"]
-    D --> E["Correlate Process Identifiers"]
-    E --> F["Review Event Timestamps"]
-    F --> G["Examine Remote IP and Port"]
-    G --> H["Review Connection Status"]
-    H --> I["Document Correlation Results"]
-    I --> J["Assess Investigation Findings"]
-```
+A process ID (`ProcessId`) is included in the output for investigation and readability, but it is not used by itself as the correlation key. A PID can be reused by another process instance, and the same PID can occur on different devices.
 
-## Investigation Observations
+## Join behaviour
 
-The process and network correlation investigation identified the following observations:
+The query uses two complementary joins.
 
-### 1. Multiple Network Connections
+### Process-to-network left outer join
 
-Multiple network connection events were observed during the investigation. These required examination in the context of the associated endpoint process activity.
+A left outer join keeps every selected PowerShell process in the results.
 
-### 2. Successful and Failed Network Observations
+- If a process has matching network events, those events appear alongside the process.
+- If a process has multiple matching network events, each connection remains a separate result row.
+- If a process has no matching network event, it remains visible as `ProcessWithoutNetwork`.
 
-Both successful and failed network connection observations were identified.
+This avoids losing process records simply because no network event was found.
 
-Connection status provided additional context for understanding the recorded network activity but did not independently establish malicious behaviour.
+### Network-to-process left anti join
 
-### 3. Process Identifier Reuse
+A left anti join identifies PowerShell-related network events that have no matching process record in the selected process set.
 
-A reused process identifier (PID) was observed during the investigation.
+These records are labelled `NetworkWithoutProcess`. They are kept separate from process records without network activity because the two situations represent different evidence gaps.
 
-This highlighted the importance of considering device identity and event timestamps when correlating process and network telemetry. A PID alone cannot reliably establish that two events belong to the same process instance.
+## Key observations from the supplied synthetic evidence
 
-### 4. Unmatched Events
+### Maya Perera — Excel-parented PowerShell
 
-Some process and network observations could not be directly correlated.
+The process record at 03:03 UTC on `FR-WIN11-02` identifies Maya Perera's PowerShell process with `excel.exe` as its parent.
 
-These unmatched records required separate consideration because incomplete telemetry and correlation limitations can affect investigation results.
+The supplied network evidence contains two observations associated with that process instance:
 
-## Correlation Considerations
+- A successful connection to `unclassified-service.example`.
+- A failed connection to `unclassified-backup.example`.
 
-Reliable process and network correlation requires more than matching process identifiers.
+The successful and failed outcomes must remain distinguishable. A failed connection is not proof that the process was harmless, and a successful connection is not proof that the destination was malicious.
 
-The investigation considered:
+The Excel-parented process remains the strongest investigation lead. Its command-line information is unavailable in the supplied exercise extract, so the purpose of the PowerShell execution cannot be confirmed from that record alone.
 
-- Whether events originated from the same endpoint.
-- Whether process identifiers referred to the same process instance.
-- Whether timestamps were consistent with the observed activity.
-- Whether sufficient process information was available.
-- Whether network observations could be reliably attributed to the investigated process.
+### Reused process IDs
 
-## Investigation Outcome
+The supplied records include repeated PIDs, including PID `4210` and PID `5100`.
 
-The investigation provided additional visibility into network activity associated with endpoint process execution.
+The records demonstrate why PID alone is not a reliable correlation key. The device and stable process identity distinguish the separate process instances and prevent unrelated network observations from being attached to the wrong process.
 
-It also demonstrated the importance of validating process identifiers, reviewing timestamps and investigating unmatched telemetry before drawing conclusions.
+### Process without a matching network record
 
-The observed network activity was treated as supporting investigation evidence rather than standalone confirmation of malicious activity.
+The `pwsh.exe` process associated with Dev Patel at 03:14 UTC on `FR-WIN11-03` has no matching network observation in the supplied investigation-window records.
 
-Detailed investigation conclusions are documented in the main threat hunting report.
+This is recorded as a process without correlated network activity. It does not establish that the process was suspicious.
+
+### Network event without a matching process record
+
+The supplied network evidence includes a PowerShell-related connection at 03:41 UTC on `FR-WIN11-03`, associated with PID `8020` and process identity `c-8020-missing`.
+
+There is no corresponding process record in the supplied process extract. This is recorded separately as a network event without a matching process record.
+
+## Stable identity and fallback handling
+
+When `ProcessUniqueId` and `InitiatingProcessUniqueId` are populated, the query uses them with `DeviceId`.
+
+If stable process identity is missing in live telemetry, the event should not automatically be correlated using PID alone. A PID-and-device-and-time comparison may help an analyst investigate a possible relationship, but it is weaker evidence and must be clearly labelled as an unconfirmed association.
+
+If the available fields cannot establish a reliable relationship, the event should remain uncorrelated.
+
+## Evidence source and limitations
+
+The detailed findings above are from the supplied synthetic exercise records. They are not live endpoint findings.
+
+The query is written for the live Microsoft Defender Advanced Hunting tables. The exercise's supplied inline inputs use simplified, compatible field names. When analysing those inputs in a KQL-capable workspace, the input expressions must be mapped to the fields used by the query.
+
+Other limitations include:
+
+- A network event does not reveal the full purpose of a process.
+- A successful connection does not establish that a destination is trusted.
+- A failed connection does not establish that an activity was benign.
+- Missing process records may reflect incomplete input coverage rather than an actual absence of process execution.
+- Time-window restrictions can exclude related events outside the selected period.
+
+## Outcome
+
+The correlation approach preserves one-to-many network observations, identifies processes without matching network activity, and separately identifies network events without matching process records.
+
+Using device context and stable process identity reduces the risk of incorrect associations caused by reused PIDs. The findings support further investigation of the Excel-parented PowerShell process, but do not establish malicious activity.
