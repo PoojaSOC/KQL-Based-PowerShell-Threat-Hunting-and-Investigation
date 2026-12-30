@@ -4,9 +4,9 @@
 
 This investigation checks whether network activity can be associated with the correct PowerShell process instance.
 
-The purpose is not simply to find network connections that occurred around the same time as PowerShell activity. The correlation must use reliable process identity and device context so that one process does not incorrectly inherit another process's network activity.
+The purpose is not simply to find network connections that occurred around the same time as PowerShell activity. Correlation must use reliable process identity and device context so that one process does not incorrectly inherit another process's network activity.
 
-## Investigation scope
+## Investigation Scope
 
 | Item | Value |
 |---|---|
@@ -19,9 +19,9 @@ The purpose is not simply to find network connections that occurred around the s
 
 Both event streams are restricted to the same investigation window. The start time is inclusive and the end time is exclusive.
 
-## Correlation method
+## Correlation Method
 
-The query uses two identity fields together:
+The query uses two identity fields together with device context:
 
 - `DeviceId` identifies the device on which the activity occurred.
 - `ProcessUniqueId` identifies the process instance in the process event.
@@ -31,29 +31,31 @@ The process-side `ProcessUniqueId` is compared with the network-side `Initiating
 
 A process ID (`ProcessId`) is included in the output for investigation and readability, but it is not used by itself as the correlation key. A PID can be reused by another process instance, and the same PID can occur on different devices.
 
-## Join behaviour
+## Join Behaviour
 
 The query uses two complementary joins.
 
-### Process-to-network left outer join
+### Process-to-Network Left Outer Join
 
 A left outer join keeps every selected PowerShell process in the results.
 
 - If a process has matching network events, those events appear alongside the process.
 - If a process has multiple matching network events, each connection remains a separate result row.
-- If a process has no matching network event, it remains visible as `ProcessWithoutNetwork`.
+- If a process has no matching network event, it remains visible and is labelled `ProcessWithoutNetwork`.
 
-This avoids losing process records simply because no network event was found.
+This avoids losing process records simply because no matching network event was found.
 
-### Network-to-process left anti join
+### Network-to-Process Left Anti Join
 
 A left anti join identifies PowerShell-related network events that have no matching process record in the selected process set.
 
-These records are labelled `NetworkWithoutProcess`. They are kept separate from process records without network activity because the two situations represent different evidence gaps.
+These records are labelled `NetworkWithoutProcess`.
 
-## Key observations from the supplied synthetic evidence
+They are kept separate from processes without network activity because the two situations represent different evidence gaps.
 
-### Maya Perera — Excel-parented PowerShell
+## Key Observations from the Supplied Synthetic Evidence
+
+### Maya Perera — Excel-Parented PowerShell
 
 The process record at 03:03 UTC on `FR-WIN11-02` identifies Maya Perera's PowerShell process with `excel.exe` as its parent.
 
@@ -66,33 +68,35 @@ The successful and failed outcomes must remain distinguishable. A failed connect
 
 The Excel-parented process remains the strongest investigation lead. Its command-line information is unavailable in the supplied exercise extract, so the purpose of the PowerShell execution cannot be confirmed from that record alone.
 
-### Reused process IDs
+### Reused Process IDs
 
 The supplied records include repeated PIDs, including PID `4210` and PID `5100`.
 
-The records demonstrate why PID alone is not a reliable correlation key. The device and stable process identity distinguish the separate process instances and prevent unrelated network observations from being attached to the wrong process.
+The records demonstrate why PID alone is not a reliable correlation key. Device context and stable process identity distinguish the separate process instances and prevent unrelated network observations from being attached to the wrong process.
 
-### Process without a matching network record
+### Process Without a Matching Network Record
 
 The `pwsh.exe` process associated with Dev Patel at 03:14 UTC on `FR-WIN11-03` has no matching network observation in the supplied investigation-window records.
 
 This is recorded as a process without correlated network activity. It does not establish that the process was suspicious.
 
-### Network event without a matching process record
+### Network Event Without a Matching Process Record
 
 The supplied network evidence includes a PowerShell-related connection at 03:41 UTC on `FR-WIN11-03`, associated with PID `8020` and process identity `c-8020-missing`.
 
 There is no corresponding process record in the supplied process extract. This is recorded separately as a network event without a matching process record.
 
-## Stable identity and fallback handling
+## Stable Identity and Fallback Handling
 
-When `ProcessUniqueId` and `InitiatingProcessUniqueId` are populated, the query uses them with `DeviceId`.
+When `ProcessUniqueId` and `InitiatingProcessUniqueId` are populated, the query uses them together with `DeviceId`.
 
-If stable process identity is missing in live telemetry, the event should not automatically be correlated using PID alone. A PID-and-device-and-time comparison may help an analyst investigate a possible relationship, but it is weaker evidence and must be clearly labelled as an unconfirmed association.
+If stable process identity is missing in live telemetry, the event should not automatically be correlated using PID alone.
+
+A PID, device and time comparison may help an analyst investigate a possible relationship, but it is weaker evidence and must be clearly labelled as an unconfirmed association.
 
 If the available fields cannot establish a reliable relationship, the event should remain uncorrelated.
 
-## Evidence source and limitations
+## Evidence Source and Limitations
 
 The detailed findings above are from the supplied synthetic exercise records. They are not live endpoint findings.
 
