@@ -69,6 +69,44 @@ The investigation was designed to support the following business objectives:
 - Treating an unusual observation as a confirmed security incident without sufficient evidence.
 - Attributing activity to a person solely from an account name in a telemetry record.
 
+# PowerShell Threat Hunting Investigation Workflow
+
+## Overview
+
+This diagram illustrates the investigation workflow followed during Project FR-HUNT-05.
+
+The process begins with defining the investigation scope and time windows, followed by PowerShell baseline analysis, process investigation, network correlation, evidence validation and the final assessment.
+
+## Investigation Workflow
+
+```mermaid
+flowchart TD
+    A["Define Investigation Scope and Time Windows"]
+    B["Establish PowerShell Baseline"]
+    C["Investigate PowerShell Process Context"]
+    D["Correlate Process and Network Events"]
+    E["Validate PID Reuse and Unmatched Events"]
+    F["Compare Activity with Approved Records"]
+    G["Review and Validate Evidence"]
+    H["Assess Findings and Evidence Limitations"]
+    I["Document Conclusion and Recommended Follow-up"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+```
+
+## Investigation Outcome
+
+The workflow supported the identification of the Excel-parented PowerShell process associated with Maya Perera as the strongest investigation lead.
+
+The available evidence did not confirm malicious activity. Further investigation was recommended because the process command-line information was unavailable and additional context was required.
+
 ## 6. Business and Operational Requirements
 
 | ID | Requirement | Expected business value |
