@@ -1,69 +1,63 @@
-# PowerShell Process Context Investigation
+# Process Context Investigation
 
 ## Purpose
 
-This investigation examines the execution context of PowerShell processes recorded in Microsoft Defender XDR.
+This investigation examines PowerShell process starts during the FR-HUNT-05 investigation window. It provides the context needed to assess who started PowerShell, which device was involved, which parent process launched it, and what command-line evidence was recorded.
 
-The objective is to understand how PowerShell was launched, which user account was associated with the activity, and whether the parent process or other execution details require further investigation.
+The query includes both `powershell.exe` and `pwsh.exe`. The `in~` operator makes the executable-name comparison case-insensitive.
 
-## Data Source
+## Investigation scope
 
-`DeviceProcessEvents`
-
-## Investigation Focus
-
-The investigation examines the following process attributes:
-
-| Attribute | Investigation purpose |
+| Item | Value |
 |---|---|
-| DeviceName | Identifies the endpoint where execution occurred. |
-| AccountName | Identifies the associated user account. |
-| FileName | Identifies the executed process. |
-| ProcessId | Identifies the process instance. |
-| InitiatingProcessFileName | Identifies the parent process. |
-| InitiatingProcessCommandLine | Provides information about the parent process execution. |
-| ProcessCommandLine | Provides the PowerShell execution command, when available. |
-| Timestamp | Establishes when the process event was recorded. |
+| Case reference | FR-HUNT-05 |
+| Investigation window | 23 October 2026, 03:00–03:45 UTC |
+| Data source | `DeviceProcessEvents` |
+| Executables | `powershell.exe`, `pwsh.exe` |
+| Main investigation focus | Process identity, account, parent process and command-line evidence |
 
-## Investigation Workflow
+The start time is inclusive and the end time is exclusive. This prevents events outside the investigation window from being included.
 
-The following workflow represents the process context investigation.
+## Query logic
 
-```mermaid
-flowchart TD
-    A["Process Execution Event"] --> B["Identify PowerShell Process"]
-    B --> C["Examine Parent Process"]
-    C --> D["Review Associated User Account"]
-    D --> E["Check Process ID and Timestamp"]
-    E --> F["Review Command-Line Information"]
-    F --> G{"Does the Activity Require Further Investigation?"}
-    G -->|Yes| H["Record Investigation Lead"]
-    G -->|No| I["Document Observed Activity"]
-    H --> J["Correlate Supporting Evidence"]
-    I --> K["Record Findings"]
-    J --> K
-```
+The query returns:
 
-## Investigation Observations
+- Timestamp of the process event.
+- Device ID and device name.
+- Account associated with the process.
+- PowerShell executable name.
+- Process ID and stable process identity.
+- Parent process name.
+- Recorded command line.
+- Report ID for reference to the original event.
 
-The process context investigation identified an Excel-parented PowerShell process associated with the user account Maya Perera.
+`ProcessUniqueId` is retained because a process ID alone is not sufficient to distinguish separate process instances. The same PID can be reused on one device or appear on different devices.
 
-This observation was selected as the strongest investigation lead because PowerShell was launched in the context of an Excel parent process.
+The query does not filter out empty or unavailable command-line values. Keeping those records visible is important because missing command-line evidence is an investigation limitation, not a reason to discard the process.
 
-However, command-line information was unavailable, limiting visibility into the exact activity performed by PowerShell.
+## Key observation
 
-The observation was therefore treated as an investigation lead rather than confirmation of malicious execution.
+The strongest process-context lead in the supplied synthetic investigation data is the PowerShell process associated with Maya Perera on `FR-WIN11-02`.
 
-## Investigation Considerations
+The process was recorded at 03:03 UTC, with `excel.exe` as its parent process. The command-line information was unavailable in the supplied exercise extract.
 
-- Parent process relationships provide useful execution context.
-- Process identifiers must be considered alongside device information and timestamps.
-- Process IDs can be reused, so PID alone is not sufficient to establish event relationships.
-- Missing command-line information limits investigation visibility.
-- Parent-child relationships should be assessed alongside other available endpoint and network evidence.
+This parent-child relationship warrants further investigation because PowerShell was launched by Excel. However, the available record does not establish that the activity was malicious.
 
-## Investigation Outcome
+Other process records provide comparison cases, including PowerShell launched by `explorer.exe` and scheduled activity associated with `taskeng.exe` and the `svc-inventory` account.
 
-The investigation established additional context around observed PowerShell execution activity and identified an Excel-parented PowerShell process requiring further examination.
+## Evidence handling
 
-The findings contributed to the subsequent process and network correlation investigation.
+The process records described above are from the supplied synthetic exercise data. They must not be represented as live endpoint observations.
+
+The live endpoint spot check is documented separately. It used the authorised lab endpoint `WIN11-SOC-02` and a benign PowerShell observation.
+
+## Limitations
+
+- A parent process name provides context but does not prove intent.
+- An unavailable command line limits the ability to understand what the process executed.
+- A process event alone does not establish whether the process made a network connection.
+- Process identity and device context must be retained when correlating process activity with network events.
+
+## Outcome
+
+The process-context query identifies PowerShell activity for the investigation window and preserves the evidence needed for further analysis. It highlights the Excel-parented PowerShell process as the strongest lead while keeping the assessment evidence-based and avoiding an unsupported conclusion of malicious activity.
