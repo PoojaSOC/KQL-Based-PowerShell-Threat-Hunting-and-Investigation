@@ -8,10 +8,10 @@
 | Investigation Type | PowerShell Threat Hunting |
 | Investigation Platform | Microsoft Defender XDR Advanced Hunting |
 | Query Language | Kusto Query Language (KQL) |
-| Data Sources | `DeviceProcessEvents`, `DeviceNetworkEvents` |
+| Data Sources | DeviceProcessEvents, DeviceNetworkEvents |
 | Baseline Window | 23 October 2026, 02:00–03:00 UTC |
 | Investigation Window | 23 October 2026, 03:00–03:45 UTC |
-| Live Validation Endpoint | `WIN11-SOC-02` |
+| Live Validation Endpoint | WIN11-SOC-02 |
 
 ## 2. Investigation Objective
 
@@ -48,9 +48,11 @@ The investigation used Microsoft Defender XDR Advanced Hunting to examine endpoi
 
 The work was divided into three main stages:
 
-1. **PowerShell baseline:** Reviewed PowerShell and PowerShell 7 execution patterns during the baseline window, including executable names, accounts, devices and parent processes.
-2. **Process context:** Examined PowerShell process starts during the investigation window, including timestamps, user accounts, parent processes, process identity and command-line evidence.
-3. **Process and network correlation:** Compared PowerShell process records with related network events to identify successful connections, failed connections, processes without network observations and network records without a matching process record.
+**PowerShell baseline:** Reviewed PowerShell and PowerShell 7 execution patterns during the baseline window, including executable names, accounts, devices and parent processes.
+
+**Process context:** Examined PowerShell process starts during the investigation window, including timestamps, user accounts, parent processes, process identity and command-line evidence.
+
+**Process and network correlation:** Compared PowerShell process records with related network events to identify successful connections, failed connections, processes without network observations and network records without a matching process record.
 
 The correlation approach used device identity and stable process-instance identifiers where available. PID alone was not treated as sufficient to identify a process instance.
 
@@ -66,7 +68,19 @@ The baseline query examined both `powershell.exe` and `pwsh.exe`, including thei
 
 **PowerShell baseline query results**
 
-![PowerShell baseline query results](Screenshots-Sanitized/01-baseline-query-results.png)
+![PowerShell baseline query results](../Screenshots-Sanitized/01-baseline-query-results.png)
+
+**Baseline PowerShell process results**
+
+![Baseline PowerShell process results](../Screenshots-Sanitized/05-baseline-powershell-process-results.png)
+
+**Baseline time-window boundary validation**
+
+![Baseline time-window boundary validation](../Screenshots-Sanitized/12-baseline-time-window-boundary-validation.png)
+
+**PowerShell engine coverage validation**
+
+![PowerShell engine coverage validation](../Screenshots-Sanitized/14-powershell-engine-coverage-validation.png)
 
 ### 5.2 PowerShell Process Context
 
@@ -78,7 +92,11 @@ The command-line information for this process was unavailable. Therefore, the ex
 
 **PowerShell process context query results**
 
-![PowerShell process context query results](Screenshots-Sanitized/03-process-context-query-results.png)
+![PowerShell process context query results](../Screenshots-Sanitized/03-process-context-query-results.png)
+
+**PowerShell investigation results**
+
+![PowerShell investigation results](../Screenshots-Sanitized/05-powershell-investigation-results.png)
 
 ### 5.3 Network Activity and Process Correlation
 
@@ -95,11 +113,23 @@ A successful connection indicates that the telemetry recorded a successful conne
 
 **PowerShell process and network correlation results**
 
-![PowerShell process and network correlation results](Screenshots-Sanitized/04-process-network-correlation-results.png)
+![PowerShell process and network correlation results](../Screenshots-Sanitized/04-process-network-correlation-results.png)
+
+**Process and network correlation investigation results**
+
+![Process and network correlation investigation results](../Screenshots-Sanitized/05-process-network-correlation-results.png)
+
+**Network events within the investigation window**
+
+![Network events within the investigation window](../Screenshots-Sanitized/06-network-events-investigation-window.png)
 
 **Network connection outcome validation**
 
-![Network connection outcome validation](Screenshots-Sanitized/09-network-connection-outcome-validation.png)
+![Network connection outcome validation](../Screenshots-Sanitized/09-network-connection-outcome-validation.png)
+
+**Process and network correlation validation**
+
+![Process and network correlation validation](../Screenshots-Sanitized/16-process-network-correlation-validation.png)
 
 ### 5.4 Process Without a Network Match
 
@@ -115,13 +145,17 @@ The investigation identified a network event at 03:41 UTC on `FR-WIN11-03` that 
 
 This was recorded as an evidence coverage gap rather than automatically attributed to another process.
 
-**Unmatched network event query results**
+**Unmatched network event results**
 
-![Unmatched network event query results](Screenshots-Sanitized/06-unmatched-network-event-results.png)
+![Unmatched network event results](../Screenshots-Sanitized/06-unmatched-network-event-results.png)
+
+**Additional unmatched network event results**
+
+![Additional unmatched network event results](../Screenshots-Sanitized/07-unmatched-network-event-results.png)
 
 ### 5.6 Process Identifier Reuse
 
-The investigation identified reused process identifiers, including PID `4210` and PID `5100`.
+The investigation identified reused process identifiers, including PID 4210 and PID 5100.
 
 A PID can be assigned to different process instances over time and can also appear on different devices.
 
@@ -133,7 +167,11 @@ This reduced the risk of associating a network event with the wrong process inst
 
 **PID reuse validation results**
 
-![PID reuse validation results](Screenshots-Sanitized/08-pid-reuse-validation-results.png)
+![PID reuse validation results](../Screenshots-Sanitized/08-pid-reuse-validation-results.png)
+
+**Additional PID reuse validation**
+
+![Additional PID reuse validation](../Screenshots-Sanitized/15-pid-reuse-validation.png)
 
 ## 6. Live Endpoint Validation
 
@@ -147,11 +185,19 @@ This live observation was kept separate from the synthetic FinRetail investigati
 
 **Live PowerShell telemetry from WIN11-SOC-02**
 
-![Live PowerShell telemetry from WIN11-SOC-02](Screenshots-Sanitized/10-live-powershell-telemetry-win11-soc-02.png)
+![Live PowerShell telemetry from WIN11-SOC-02](../Screenshots-Sanitized/10-live-powershell-telemetry-win11-soc-02.png)
 
 **Benign Get-Date comparison**
 
-![Benign Get-Date comparison](Screenshots-Sanitized/11-benign-live-get-date-comparison.png)
+![Benign Get-Date comparison](../Screenshots-Sanitized/11-benign-live-get-date-comparison.png)
+
+**Live PowerShell process inspection record**
+
+![Live PowerShell process inspection record](../Screenshots-Sanitized/05-live-powershell-process-inspect-record.png)
+
+**Live PowerShell process telemetry**
+
+![Live PowerShell process telemetry](../Screenshots-Sanitized/05-live-powershell-process-telemetry.png)
 
 ## 7. Investigation Assessment
 
@@ -169,7 +215,7 @@ These observations justify further investigation, but they do not establish what
 
 Possible explanations include legitimate spreadsheet-related automation, an approved business process, or an unexpected execution that requires further investigation. The available evidence does not distinguish conclusively between these explanations.
 
-A useful comparison is Alex Tan's `Get-Service` activity, which aligned with approved activity reference `OPS-912`. This provides an example of how process context and an approved activity record can support a plausible routine explanation.
+A useful comparison is Alex Tan's `Get-Service` activity, which aligned with approved activity reference OPS-912. This provides an example of how process context and an approved activity record can support a plausible routine explanation.
 
 One important correlation risk is PID reuse. If an analyst matches events using PID alone, a network event from a different process instance could appear to belong to the process under investigation. Device identity and stable process-instance identifiers must therefore be considered.
 
